@@ -8,6 +8,11 @@ updates:
       time: "06:00"
       timezone: Europe/Rome
     open-pull-requests-limit: 5
+    ignore:
+      # 16.x requires refractor 5 (ESM-only) from its CJS build: ERR_REQUIRE_ESM
+      # on Vercel for on-demand article pages. See 9b43f82 and e35d1d1.
+      - dependency-name: react-syntax-highlighter
+        update-types: ["version-update:semver-major"]
     groups:
       development-patch-minor:
         dependency-type: development

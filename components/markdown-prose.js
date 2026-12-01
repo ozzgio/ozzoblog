@@ -94,7 +94,9 @@ const SIZES = {
 
 const TABLE_CELL_HORIZONTAL_PADDING = 24;
 const TABLE_MINIMUM_COLUMN_WIDTH = 48;
-const TABLE_CHARACTER_WIDTH = 8;
+// 8px per character at the 15px article table size; scaled for other sizes
+// so 14px compact tables are not estimated wider than they render.
+const TABLE_CHARACTER_WIDTH_PER_PX = 8 / 15;
 
 function markdownNodeText(node) {
   if (!node || typeof node !== "object") return "";
@@ -105,7 +107,7 @@ function markdownNodeText(node) {
     : "";
 }
 
-function tableContentMinWidth(tableNode) {
+function tableContentMinWidth(tableNode, characterWidth) {
   const tableChildren = Array.isArray(tableNode?.children)
     ? tableNode.children
     : [];
@@ -136,7 +138,7 @@ function tableContentMinWidth(tableNode) {
       );
       const readableWidth = Math.max(
         TABLE_MINIMUM_COLUMN_WIDTH,
-        longestWord * TABLE_CHARACTER_WIDTH + TABLE_CELL_HORIZONTAL_PADDING,
+        longestWord * characterWidth + TABLE_CELL_HORIZONTAL_PADDING,
       );
       columnWidths[columnIndex] = Math.max(
         columnWidths[columnIndex] || 0,
@@ -326,7 +328,10 @@ export default function MarkdownProse({ children, size = "article" }) {
       <List.Item lineHeight={lineHeight}>{children}</List.Item>
     ),
     table: ({ children, node }) => {
-      const contentMinWidth = tableContentMinWidth(node);
+      const contentMinWidth = tableContentMinWidth(
+        node,
+        parseFloat(tableFontSize) * TABLE_CHARACTER_WIDTH_PER_PX,
+      );
       const mobileMinWidth = Math.max(
         contentMinWidth,
         TABLE_MINIMUM_COLUMN_WIDTH,
